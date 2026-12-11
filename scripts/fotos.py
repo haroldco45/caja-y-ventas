@@ -15,7 +15,7 @@ import urllib.request
 
 # Palabras que delatan fotos que no sirven (recortes de periódico, mapas, dibujos…)
 MALAS = ["newspaper", "poster", "advert", "logo", "map", "drawing", "diagram", "svg", "chart",
-         "black power", "rawon", "bumbu", "station", "bathroom", "processing", "label", "museum", "1969", "1912", "homes and gardens", "manufacturers", "campbell", "soup", "engraving", "illustration", "catalog", "grocer", "1908", "empty", "covid", "pandemic", "shortage"]
+         "black power", "rawon", "bumbu", "station", "bathroom", "processing", "label", "museum", "1969", "1912", "homes and gardens", "manufacturers", "campbell", "soup", "engraving", "illustration", "catalog", "grocer", "1908", "empty", "covid", "pandemic", "shortage", "arroyo", "pan de az", "mountain", "river", "cerro"]
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -45,7 +45,7 @@ PRODUCTOS = {
     "pan": ["bread rolls bakery", "pan blandito"],
     "panela": ["panela Colombia", "panela"],
     "cafe": ["ground coffee", "coffee beans"],
-    "azucar": ["azúcar", "sugar in bowl", "sugar crystals macro", "sugar cubes"],
+    "azucar": ["sugar bowl with spoon", "bowl of sugar", "white sugar in a bowl", "sugar cubes"],
     "gaseosa": ["plastic soda bottles supermarket shelf", "PET bottles soft drinks shelf", "soft drinks shelf supermarket"],
     "papel": ["papel higiénico", "toilet paper roll on holder", "toilet paper roll"],
     "jabon": ["colorful soap bars", "handmade soap bars market", "soap bar dish"],
