@@ -8,8 +8,14 @@ Si una foto no se puede bajar, deja la que ya estaba.
 import io
 import json
 import os
+import urllib.error
 import urllib.parse
+import time
 import urllib.request
+
+# Palabras que delatan fotos que no sirven (recortes de periódico, mapas, dibujos…)
+MALAS = ["newspaper", "poster", "advert", "logo", "map", "drawing", "diagram", "svg", "chart",
+         "black power", "rawon", "bumbu", "station", "bathroom", "processing", "label", "museum", "1969"]
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -34,27 +40,35 @@ HERO = {
 PRODUCTOS = {
     "arroz": ["white rice grains", "rice bag"],
     "huevos": ["chicken eggs carton", "brown eggs"],
-    "aceite": ["cooking oil bottle", "vegetable oil"],
+    "aceite": ["sunflower oil bottles supermarket", "vegetable oil bottles shelf", "cooking oil bottles"],
     "leche": ["milk bag", "milk bottle"],
     "pan": ["bread rolls bakery", "pan blandito"],
     "panela": ["panela Colombia", "panela"],
     "cafe": ["ground coffee", "coffee beans"],
-    "azucar": ["white sugar", "sugar granulated"],
-    "gaseosa": ["soft drink bottles", "soda bottles"],
-    "papel": ["toilet paper rolls", "toilet paper"],
-    "jabon": ["laundry soap bar", "bar soap"],
+    "azucar": ["granulated white sugar close", "white sugar cubes", "sugar spoon white"],
+    "gaseosa": ["plastic soda bottles supermarket shelf", "PET bottles soft drinks shelf", "soft drinks shelf supermarket"],
+    "papel": ["toilet paper rolls white stack", "toilet paper pack supermarket", "toilet roll white"],
+    "jabon": ["laundry soap bars", "bar of soap", "soap bars handmade"],
     "arepas": ["arepas Colombia", "arepa"],
     "lentejas": ["lentils", "dry lentils"],
     "atun": ["canned tuna", "tuna can"],
     "agua": ["bottled water", "water bottles"],
-    "galletas": ["crackers biscuits", "biscuits"],
+    "galletas": ["saltine crackers", "crackers biscuits plate", "biscuits plate"],
 }
 
 
 def bajar(url, timeout=25):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    for intento in range(3):
+        try:
+            time.sleep(1.5)
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and intento < 2:
+                time.sleep(15 * (intento + 1))
+                continue
+            raise
 
 
 def abrir(data, minimo=500):
@@ -87,7 +101,8 @@ def de_commons(consultas, ancho, minimo):
             for p in (datos.get("query", {}).get("pages", {}) or {}).values():
                 info = (p.get("imageinfo") or [{}])[0]
                 url = info.get("thumburl") or info.get("url")
-                if not url:
+                titulo = p.get("title", "").lower()
+                if not url or any(m in titulo for m in MALAS):
                     continue
                 try:
                     return abrir(bajar(url), minimo), "Wikimedia Commons " + p.get("title", "")
@@ -164,6 +179,8 @@ def main():
     vista_previa(foto).save(os.path.join(RAIZ, "og-caja.jpg"), "JPEG", quality=86, optimize=True)
 
     for clave, consultas in PRODUCTOS.items():
+        if os.path.exists(os.path.join(IMG, f"p-{clave}.jpg")):
+            continue  # ya tiene una buena; para cambiarla, borra el archivo
         print("Producto", clave)
         im, f = de_commons(consultas, 500, 300)
         if im is None:
