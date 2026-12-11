@@ -242,7 +242,8 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 const APP_URL = 'https://caja-y-ventas.netlify.app';
 const RAW = 'https://raw.githubusercontent.com/haroldco45/caja-y-ventas/main/';
 const TZ = 'America/Bogota';
-const FIADO_URL_DEF = 'https://haroldco45.github.io/fiado-cuaderno-digital-del-tendero/';
+const FIADO_URL_DEF = 'https://fiado-cuadernodeltendero.netlify.app/';
+const FIADO_URL_VIEJA = 'https://haroldco45.github.io/fiado-cuaderno-digital-del-tendero/';
 const COMPRAS_URL_DEF = 'https://portalcompra.netlify.app';
 const COLORES = ['#14614a','#1f5fa8','#8a4f0b','#6b3fa0','#b0412f','#0f7c8c','#7a6a12','#3d5a1e'];
 
@@ -369,6 +370,7 @@ async function cargar(){
     try{ D = JSON.parse(localStorage.getItem('cv-datos')) || VACIO(); }catch(e){ D=VACIO(); }
   }
   D = Object.assign(VACIO(), D); D.cfg = Object.assign(VACIO().cfg, D.cfg);
+  if(!D.cfg.fiadoUrl || D.cfg.fiadoUrl===FIADO_URL_VIEJA) D.cfg.fiadoUrl = FIADO_URL_DEF;
 }
 let guardando=null;
 function guardar(){

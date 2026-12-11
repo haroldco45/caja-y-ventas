@@ -1,5 +1,5 @@
 // Service worker de Caja y Ventas: funciona sin internet.
-const CACHE = 'caja-y-ventas-v1';
+const CACHE = 'caja-y-ventas-v2';
 const BASE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'img/hero.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
