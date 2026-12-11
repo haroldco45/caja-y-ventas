@@ -117,7 +117,8 @@ label.lb{display:block;font-size:13px;font-weight:600;color:var(--suave);margin:
 .linea .ini{display:grid;place-items:center;color:#fff;font-weight:800}
 .ctl{display:flex;align-items:center;gap:6px}
 .ctl button{width:34px;height:34px;border-radius:10px;background:#e9f3ef;color:var(--verde);font-weight:800;font-size:18px}
-.ctl span{min-width:26px;text-align:center;font-weight:700}
+.ctl input{width:64px;height:40px;text-align:center;font-weight:800;font-size:18px;border:1.5px solid var(--borde);border-radius:10px;background:#fff;outline:none;padding:0 4px}
+.ctl input:focus{border-color:var(--verde3);box-shadow:0 0 0 3px rgba(31,138,104,.18)}
 .total-grande{font-size:34px;font-weight:800;color:var(--verde);text-align:center;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .medios{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .medio{padding:14px 6px;border-radius:12px;background:#f1eee6;font-weight:700;color:var(--texto);border:2px solid transparent}
@@ -285,7 +286,7 @@ const TX = {
   pagaCon:'Paga con',escogeCliente:'Escoge o crea el cliente',clienteFalta:'Falta el cliente',precioFalta:'Pon nombre y precio',valorFalta:'Escribe el valor',
   instalada:'App instalada',copiado:'Enlace copiado',guardado:'Guardado',restaurado:'Respaldo restaurado',hora:'Hora',fecha:'Fecha',ver:'Ver',
   sinVentas:'Todavía no hay ventas este día.',debe:'Debe',saldo:'Saldo',recibo:'Recibo',de:'de',abonoOk:'Abono guardado',
-  medioAbono:'¿Cómo pagó el abono?',fueraCaja:'Este gasto sale del efectivo de la caja',total2:'Total vendido',cuadre:'Cuadre de efectivo',numVentas:'Número de ventas'},
+  medioAbono:'¿Cómo pagó el abono?',fueraCaja:'Este gasto sale del efectivo de la caja',total2:'Total vendido',cuadre:'Cuadre de efectivo',numVentas:'Número de ventas',cantidad:'Cantidad'},
  en:{instalar:'Install',ajustes:'Settings',kVentas:'Sold today',kGan:'Profit today',kNum:'Sales today',kFiado:'Credit owed',
   tVender:'Sell',tInventario:'Stock',tFiado:'Credit',tCaja:'Till',tInformes:'Reports',verCarrito:'View',cobrar:'Charge',
   buscar:'Search product or code…',escanear:'Scan',todos:'All',otroValor:'Other amount',ventaRapida:'Sale without product',
@@ -322,7 +323,7 @@ const TX = {
   pagaCon:'Pays with',escogeCliente:'Pick or create the customer',clienteFalta:'Customer missing',precioFalta:'Add name and price',valorFalta:'Type the amount',
   instalada:'App installed',copiado:'Link copied',guardado:'Saved',restaurado:'Backup restored',hora:'Time',fecha:'Date',ver:'View',
   sinVentas:'No sales this day yet.',debe:'Owes',saldo:'Balance',recibo:'Receipt',de:'of',abonoOk:'Payment saved',
-  medioAbono:'How was it paid?',fueraCaja:'This expense comes out of the till cash',total2:'Total sold',cuadre:'Cash check',numVentas:'Number of sales'}
+  medioAbono:'How was it paid?',fueraCaja:'This expense comes out of the till cash',total2:'Total sold',cuadre:'Cash check',numVentas:'Number of sales',cantidad:'Quantity'}
 };
 let LANG = localStorage.getItem('cv-lang') || ((navigator.language||'es').startsWith('en')?'en':'es');
 const t = k => (TX[LANG]&&TX[LANG][k]) || TX.es[k] || k;
@@ -346,6 +347,7 @@ const $$ = n => '$' + Math.round(n||0).toLocaleString('es-CO');
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num = v => { const n = parseFloat(String(v).replace(/[^\d.,-]/g,'').replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; };
+const numQ = v => { const n = parseFloat(String(v).replace(',','.').replace(/[^\d.]/g,'')); return isNaN(n)?0:Math.round(n*1000)/1000; };
 const telCO = c => { let d=String(c||'').replace(/\D/g,''); if(d.length===10) d='57'+d; return d; };
 const colorDe = s => COLORES[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORES.length];
 const iniciales = s => { const w=String(s||'?').trim().split(/\s+/).filter(x=>/^[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(x) && !/^(de|del|la|el|y|x)$/i.test(x)); return (w.length?w:[String(s||'?')]).slice(0,2).map(x=>x[0]).join('').toUpperCase(); };
@@ -540,11 +542,19 @@ function verCarrito(){
   if(!CARRITO.length) return cerrarModal();
   modal(`<h2>${t('carrito')}</h2>${CARRITO.map((i,k)=>{ const p=i.pid&&prodDe(i.pid); return `<div class="linea" data-nombre="${esc(i.n)}">${p?imgHTML(p,''):`<div class="ini" style="background:${colorDe(i.n)}">${esc(iniciales(i.n))}</div>`}
       <div class="crece"><div style="font-weight:600">${esc(i.n)}</div><div class="nota">${$$(i.p)} c/u</div></div>
-      <div class="ctl"><button data-k="${k}" data-d="-1">−</button><span>${i.q}</span><button data-k="${k}" data-d="1">+</button></div>
-      <div style="min-width:80px;text-align:right;font-weight:800">${$$(i.q*i.p)}</div></div>`; }).join('')}
-    <div class="total-grande">${$$(totalCarrito())}</div>
+      <div class="ctl"><button data-k="${k}" data-d="-1">−</button><input data-q="${k}" type="text" inputmode="decimal" value="${String(i.q).replace('.',',')}" aria-label="${t('cantidad')}"><button data-k="${k}" data-d="1">+</button></div>
+      <div style="min-width:80px;text-align:right;font-weight:800" id="lt${k}">${$$(i.q*i.p)}</div></div>`; }).join('')}
+    <div class="total-grande" id="totCar">${$$(totalCarrito())}</div>
     <div class="acciones"><button class="btn rojo" id="vaciar">${t('vaciar')}</button><button class="btn" id="aCobrar">${t('cobrar')}</button></div>`);
-  document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{ const i=CARRITO[+b.dataset.k]; i.q+=+b.dataset.d; if(i.q<=0) CARRITO.splice(+b.dataset.k,1); render(); verCarrito(); });
+  document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{ const i=CARRITO[+b.dataset.k]; i.q=Math.round((i.q+(+b.dataset.d))*1000)/1000; if(i.q<=0) CARRITO.splice(+b.dataset.k,1); render(); verCarrito(); });
+  // Cantidad escrita a mano: se actualiza mientras se digita; si queda en 0 o vacía, sale de la venta
+  document.querySelectorAll('.ctl input').forEach(inp=>{
+    const k=+inp.dataset.q;
+    inp.onfocus=()=>inp.select();
+    inp.oninput=()=>{ const q=numQ(inp.value); if(q>0){ CARRITO[k].q=q; document.getElementById('lt'+k).textContent=$$(q*CARRITO[k].p); document.getElementById('totCar').textContent=$$(totalCarrito()); pintarCarrito(); } };
+    inp.onchange=()=>{ const q=numQ(inp.value); if(q>0) CARRITO[k].q=q; else CARRITO.splice(k,1); render(); verCarrito(); };
+    inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+  });
   document.getElementById('vaciar').onclick=()=>{ CARRITO=[]; cerrarModal(); render(); };
   document.getElementById('aCobrar').onclick=cobrar;
 }
