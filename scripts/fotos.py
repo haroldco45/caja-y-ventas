@@ -15,7 +15,7 @@ import urllib.request
 
 # Palabras que delatan fotos que no sirven (recortes de periódico, mapas, dibujos…)
 MALAS = ["newspaper", "poster", "advert", "logo", "map", "drawing", "diagram", "svg", "chart",
-         "black power", "rawon", "bumbu", "station", "bathroom", "processing", "label", "museum", "1969", "1912", "homes and gardens", "manufacturers", "campbell", "soup", "engraving", "illustration", "catalog"]
+         "black power", "rawon", "bumbu", "station", "bathroom", "processing", "label", "museum", "1969", "1912", "homes and gardens", "manufacturers", "campbell", "soup", "engraving", "illustration", "catalog", "grocer", "1908", "empty", "covid", "pandemic", "shortage"]
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -45,9 +45,9 @@ PRODUCTOS = {
     "pan": ["bread rolls bakery", "pan blandito"],
     "panela": ["panela Colombia", "panela"],
     "cafe": ["ground coffee", "coffee beans"],
-    "azucar": ["sugar bags supermarket", "sugar packages shelf", "brown sugar bowl", "sugar cubes"],
+    "azucar": ["azúcar", "sugar in bowl", "sugar crystals macro", "sugar cubes"],
     "gaseosa": ["plastic soda bottles supermarket shelf", "PET bottles soft drinks shelf", "soft drinks shelf supermarket"],
-    "papel": ["toilet paper supermarket shelf", "toilet paper packs", "toilet paper rolls"],
+    "papel": ["papel higiénico", "toilet paper roll on holder", "toilet paper roll"],
     "jabon": ["colorful soap bars", "handmade soap bars market", "soap bar dish"],
     "arepas": ["arepas Colombia", "arepa"],
     "lentejas": ["lentils", "dry lentils"],
@@ -77,7 +77,7 @@ def abrir(data, minimo=500):
     im = im.convert("RGB")
     # Descarta grabados y fotos viejas en blanco y negro o sepia: deben tener color
     sat = im.resize((64, 64)).convert("HSV").split()[1]
-    if sum(sat.getdata()) / 4096 < 40:
+    if sum(sat.getdata()) / 4096 < 55:
         raise ValueError("foto sin color")
     if im.width < minimo or im.height < minimo * 0.55:
         raise ValueError("foto pequeña")
